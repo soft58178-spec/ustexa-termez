@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ustexa — Мастера у вас дома</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0a2540;
+    --accent: #f4a200;
+    --accent2: #e05c00;
+    --light: #fff8ef;
+    --surface: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7a99;
+    --card-shadow: 0 8px 40px rgba(10,37,64,0.10);
+    --radius: 18px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--light);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw;
+    height: 70px;
+    background: rgba(255,248,239,0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(244,162,0,0.15);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900;
+    color: var(--primary);
+    letter-spacing: -1px;
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex; gap: 28px; list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none; font-weight: 700; font-size: 0.95rem;
+    color: var(--primary); transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--accent2); }
+
+  .lang-toggle {
+    display: flex; gap: 6px;
+  }
+  .lang-btn {
+    border: 2px solid var(--accent);
+    background: none; border-radius: 8px;
+    padding: 4px 13px; font-size: 0.82rem; font-weight: 800;
+    cursor: pointer; color: var(--primary); transition: all .2s;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    background: var(--accent); color: var(--primary);
+  }
+
+  .nav-right { display: flex; align-items: center; gap: 18px; }
+
+  .burger {
+    display: none; flex-direction: column; gap: 5px;
+    cursor: pointer; background: none; border: none; padding: 4px;
+  }
+  .burger span {
+    display: block; width: 26px; height: 3px;
+    background: var(--primary); border-radius: 3px; transition: .3s;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 90px 5vw 60px;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 40%, rgba(244,162,0,0.13) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 20% 80%, rgba(10,37,64,0.07) 0%, transparent 60%),
+      var(--light);
+    position: relative; overflow: hidden;
+  }
+
+  .hero-shapes {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  }
+  .hero-shapes .blob1 {
+    position: absolute; right: -80px; top: 60px;
+    width: 480px; height: 480px; border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
+    background: linear-gradient(135deg, rgba(244,162,0,0.18), rgba(224,92,0,0.10));
+    animation: morph 8s ease-in-out infinite alternate;
+  }
+  .hero-shapes .blob2 {
+    position: absolute; left: -60px; bottom: 0;
+    width: 320px; height: 320px; border-radius: 40% 60% 45% 55% / 55% 40% 60% 45%;
+    background: linear-gradient(135deg, rgba(10,37,64,0.08), rgba(244,162,0,0.08));
+    animation: morph 11s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes morph {
+    0%   { border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; }
+    100% { border-radius: 40% 60% 45% 55% / 60% 45% 55% 40%; }
+  }
+
+  .hero-content {
+    max-width: 620px; position: relative; z-index: 2;
+    animation: fadeUp .9s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(36px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--primary);
+    font-weight: 800; font-size: 0.8rem; letter-spacing: 1.5px; text-transform: uppercase;
+    border-radius: 100px; padding: 6px 16px; margin-bottom: 22px;
+    box-shadow: 0 4px 16px rgba(244,162,0,0.35);
+    animation: fadeUp .9s .1s ease both;
+  }
+  .badge::before { content: '📍'; font-size: 1rem; }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+    font-weight: 900; line-height: 1.1;
+    color: var(--primary); margin-bottom: 20px;
+    animation: fadeUp .9s .2s ease both;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent2); }
+
+  .hero p {
+    font-size: 1.1rem; color: var(--muted); line-height: 1.7;
+    max-width: 480px; margin-bottom: 36px;
+    animation: fadeUp .9s .3s ease both;
+  }
+
+  .hero-btns {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    animation: fadeUp .9s .4s ease both;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; font-weight: 800; font-size: 1rem;
+    border: none; border-radius: 12px;
+    padding: 16px 34px; cursor: pointer; text-decoration: none;
+    box-shadow: 0 6px 24px rgba(244,162,0,0.40);
+    transition: transform .2s, box-shadow .2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(244,162,0,0.45); }
+
+  .btn-outline {
+    background: transparent;
+    border: 2px solid var(--primary); color: var(--primary);
+    font-weight: 800; font-size: 1rem;
+    border-radius: 12px; padding: 14px 30px;
+    cursor: pointer; text-decoration: none;
+    transition: all .2s; display: inline-block;
+  }
+  .btn-outline:hover { background: var(--primary); color: #fff; }
+
+  .hero-stats {
+    display: flex; gap: 36px; margin-top: 48px; flex-wrap: wrap;
+    animation: fadeUp .9s .5s ease both;
+  }
+  .stat { display: flex; flex-direction: column; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 900; color: var(--primary);
+    line-height: 1;
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; letter-spacing: .5px; margin-top: 3px; }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 90px 5vw; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 900;
+    color: var(--primary); margin-bottom: 10px;
+  }
+  .section-sub {
+    color: var(--muted); font-size: 1.05rem; margin-bottom: 50px; max-width: 520px;
+  }
+  .tag-line {
+    display: inline-block; background: rgba(244,162,0,0.15);
+    color: var(--accent2); font-weight: 800; font-size: 0.78rem;
+    letter-spacing: 2px; text-transform: uppercase;
+    border-radius: 6px; padding: 4px 12px; margin-bottom: 14px;
+  }
+
+  /* ── SERVICES ── */
+  #services { background: var(--surface); }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 28px;
+  }
+
+  .service-card {
+    background: var(--light);
+    border-radius: var(--radius);
+    padding: 36px 30px;
+    border: 1.5px solid rgba(244,162,0,0.15);
+    box-shadow: var(--card-shadow);
+    transition: transform .3s, box-shadow .3s;
+    position: relative; overflow: hidden;
+  }
+  .service-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 60px rgba(10,37,64,0.14);
+  }
+  .service-card::after {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 4px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .service-card.welder::after  { background: linear-gradient(90deg, #f4a200, #e05c00); }
+  .service-card.electro::after { background: linear-gradient(90deg, #1a73e8, #0a2540); }
+  .service-card.plumber::after { background: linear-gradient(90deg, #00b4d8, #0077b6); }
+
+  .service-icon {
+    width: 64px; height: 64px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin-bottom: 22px;
+  }
+  .welder   .service-icon { background: rgba(244,162,0,0.15); }
+  .electro  .service-icon { background: rgba(26,115,232,0.12); }
+  .plumber  .service-icon { background: rgba(0,180,216,0.12); }
+
+  .service-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--primary); margin-bottom: 12px;
+  }
+  .service-card p { color: var(--muted); font-size: 0.95rem; line-height: 1.65; margin-bottom: 20px; }
+
+  .service-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .service-list li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.9rem; font-weight: 600; color: var(--text);
+  }
+  .service-list li::before {
+    content: '✓'; display: flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 50%;
+    font-size: 0.7rem; font-weight: 900; flex-shrink: 0;
+  }
+  .welder  .service-list li::before { background: rgba(244,162,0,0.2); color: var(--accent2); }
+  .electro .service-list li::before { background: rgba(26,115,232,0.15); color: #1a73e8; }
+  .plumber .service-list li::before { background: rgba(0,180,216,0.15); color: #0077b6; }
+
+  /* ── HOW IT WORKS ── */
+  #how { background: var(--primary); }
+  #how .section-title { color: #fff; }
+  #how .section-sub { color: rgba(255,255,255,0.6); }
+  #how .tag-line { background: rgba(244,162,0,0.2); color: var(--accent); }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px; position: relative;
+  }
+
+  .step-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius); padding: 32px 26px;
+    text-align: center; transition: background .3s;
+  }
+  .step-card:hover { background: rgba(255,255,255,0.12); }
+
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; font-weight: 900;
+    color: var(--accent); line-height: 1; margin-bottom: 16px;
+  }
+  .step-card h4 {
+    font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 10px;
+  }
+  .step-card p { font-size: 0.88rem; color: rgba(255,255,255,0.6); line-height: 1.6; }
+
+  /* ── WHY US ── */
+  #why { background: var(--light); }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+  }
+  .why-card {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 28px 24px; border: 1.5px solid rgba(244,162,0,0.12);
+    box-shadow: var(--card-shadow); text-align: center;
+    transition: transform .3s;
+  }
+  .why-card:hover { transform: translateY(-5px); }
+  .why-icon { font-size: 2.2rem; margin-bottom: 14px; }
+  .why-card h4 { font-size: 1rem; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+  .why-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+
+  /* ── CONTACT ── */
+  #contact {
+    background: linear-gradient(135deg, var(--primary) 0%, #0f3460 100%);
+    text-align: center;
+  }
+  #contact .section-title { color: #fff; }
+  #contact .section-sub { color: rgba(255,255,255,0.65); margin: 0 auto 40px; }
+  #contact .tag-line { background: rgba(244,162,0,0.2); color: var(--accent); }
+
+  .contact-box {
+    max-width: 520px; margin: 0 auto;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px; padding: 44px 40px;
+  }
+
+  .phone-big {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 900;
+    color: var(--accent);
+    text-decoration: none; display: block; margin-bottom: 10px;
+    transition: color .2s;
+  }
+  .phone-big:hover { color: #fff; }
+
+  .contact-box p { color: rgba(255,255,255,0.6); margin-bottom: 28px; font-size: 0.95rem; }
+
+  .social-row {
+    display: flex; justify-content: center; gap: 14px; margin-top: 24px;
+  }
+  .soc-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; font-weight: 700; font-size: 0.85rem;
+    border-radius: 10px; padding: 10px 18px; text-decoration: none;
+    transition: all .2s;
+  }
+  .soc-btn:hover { background: var(--accent); color: var(--primary); border-color: var(--accent); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #060f1e;
+    color: rgba(255,255,255,0.45);
+    text-align: center; padding: 28px 5vw;
+    font-size: 0.85rem;
+  }
+  footer strong { color: rgba(255,255,255,0.75); }
+
+  /* ── MOBILE MENU ── */
+  .mobile-menu {
+    display: none; position: fixed;
+    top: 70px; left: 0; right: 0; z-index: 99;
+    background: var(--surface);
+    border-bottom: 2px solid rgba(244,162,0,0.2);
+    padding: 20px 5vw;
+    flex-direction: column; gap: 16px;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-weight: 800; color: var(--primary);
+    text-decoration: none; font-size: 1.05rem;
+    padding: 10px 0; border-bottom: 1px solid rgba(244,162,0,0.1);
+  }
+  .mobile-menu a:last-child { border-bottom: none; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .nav-links { display: none; }
+    .burger { display: flex; }
+    .hero { text-align: center; padding-top: 100px; }
+    .hero p { max-width: 100%; margin-left: auto; margin-right: auto; }
+    .hero-btns { justify-content: center; }
+    .hero-stats { justify-content: center; }
+    .contact-box { padding: 32px 22px; }
+    .social-row { flex-direction: column; align-items: center; }
+  }
+
+  /* ── HIDDEN TRANSLATIONS ── */
+  [data-lang] { display: none; }
+  body.lang-ru [data-lang="ru"] { display: block; }
+  body.lang-ru [data-lang-inline="ru"] { display: inline; }
+  body.lang-uz [data-lang="uz"] { display: block; }
+  body.lang-uz [data-lang-inline="uz"] { display: inline; }
+
+  /* lists inside [data-lang] are flex */
+  .service-list[data-lang] { display: none; flex-direction: column; }
+  body.lang-ru .service-list[data-lang="ru"] { display: flex; }
+  body.lang-uz .service-list[data-lang="uz"] { display: flex; }
+
+  .hero-btns a[data-lang], .hero-btns button[data-lang] { display: none; }
+  body.lang-ru .hero-btns [data-lang="ru"] { display: inline-block; }
+  body.lang-uz .hero-btns [data-lang="uz"] { display: inline-block; }
+
+  .badge[data-lang] { display: none; }
+  body.lang-ru .badge[data-lang="ru"] { display: inline-flex; }
+  body.lang-uz .badge[data-lang="uz"] { display: inline-flex; }
+
+  /* stat labels */
+  .stat-label[data-lang] { display: none; }
+  body.lang-ru .stat-label[data-lang="ru"] { display: block; }
+  body.lang-uz .stat-label[data-lang="uz"] { display: block; }
+
+  /* step text */
+  .step-card h4[data-lang], .step-card p[data-lang] { display: none; }
+  body.lang-ru .step-card h4[data-lang="ru"],
+  body.lang-ru .step-card p[data-lang="ru"] { display: block; }
+  body.lang-uz .step-card h4[data-lang="uz"],
+  body.lang-uz .step-card p[data-lang="uz"] { display: block; }
+
+  /* why cards */
+  .why-card h4[data-lang], .why-card p[data-lang] { display: none; }
+  body.lang-ru .why-card h4[data-lang="ru"],
+  body.lang-ru .why-card p[data-lang="ru"] { display: block; }
+  body.lang-uz .why-card h4[data-lang="uz"],
+  body.lang-uz .why-card p[data-lang="uz"] { display: block; }
+
+  /* service card desc */
+  .service-card p[data-lang] { display: none; }
+  body.lang-ru .service-card p[data-lang="ru"] { display: block; }
+  body.lang-uz .service-card p[data-lang="uz"] { display: block; }
+
+  /* service card h3 */
+  .service-card h3[data-lang] { display: none; }
+  body.lang-ru .service-card h3[data-lang="ru"] { display: block; }
+  body.lang-uz .service-card h3[data-lang="uz"] { display: block; }
+
+  /* contact */
+  .contact-box p[data-lang] { display: none; }
+  body.lang-ru .contact-box p[data-lang="ru"] { display: block; }
+  body.lang-uz .contact-box p[data-lang="uz"] { display: block; }
+
+  /* footer */
+  footer p[data-lang] { display: none; }
+  body.lang-ru footer p[data-lang="ru"] { display: block; }
+  body.lang-uz footer p[data-lang="uz"] { display: block; }
+
+  /* nav mobile links */
+  .mobile-menu a[data-lang] { display: none; }
+  body.lang-ru .mobile-menu a[data-lang="ru"] { display: block; }
+  body.lang-uz .mobile-menu a[data-lang="uz"] { display: block; }
+
+  /* section-sub */
+  .section-sub[data-lang] { display: none; }
+  body.lang-ru .section-sub[data-lang="ru"] { display: block; }
+  body.lang-uz .section-sub[data-lang="uz"] { display: block; }
+
+  /* section-title */
+  .section-title[data-lang] { display: none; }
+  body.lang-ru .section-title[data-lang="ru"] { display: block; }
+  body.lang-uz .section-title[data-lang="uz"] { display: block; }
+
+  /* tag-line */
+  .tag-line[data-lang] { display: none; }
+  body.lang-ru .tag-line[data-lang="ru"] { display: inline-block; }
+  body.lang-uz .tag-line[data-lang="uz"] { display: inline-block; }
+
+  /* hero h1 */
+  .hero h1[data-lang] { display: none; }
+  body.lang-ru .hero h1[data-lang="ru"] { display: block; }
+  body.lang-uz .hero h1[data-lang="uz"] { display: block; }
+
+  /* hero p */
+  .hero p[data-lang] { display: none; }
+  body.lang-ru .hero p[data-lang="ru"] { display: block; }
+  body.lang-uz .hero p[data-lang="uz"] { display: block; }
+</style>
+</head>
+<body class="lang-ru">
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Ust<span>exa</span></div>
+  <ul class="nav-links">
+    <li><a href="#services" data-lang="ru">Услуги</a><a href="#services" data-lang="uz">Xizmatlar</a></li>
+    <li><a href="#how" data-lang="ru">Как работаем</a><a href="#how" data-lang="uz">Qanday ishlaymiz</a></li>
+    <li><a href="#why" data-lang="ru">Почему мы</a><a href="#why" data-lang="uz">Nima uchun biz</a></li>
+    <li><a href="#contact" data-lang="ru">Контакты</a><a href="#contact" data-lang="uz">Aloqa</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn" onclick="setLang('uz')">UZ</button>
+    </div>
+    <button class="burger" id="burgerBtn" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services" data-lang="ru" onclick="toggleMenu()">Услуги</a>
+  <a href="#services" data-lang="uz" onclick="toggleMenu()">Xizmatlar</a>
+  <a href="#how" data-lang="ru" onclick="toggleMenu()">Как работаем</a>
+  <a href="#how" data-lang="uz" onclick="toggleMenu()">Qanday ishlaymiz</a>
+  <a href="#why" data-lang="ru" onclick="toggleMenu()">Почему мы</a>
+  <a href="#why" data-lang="uz" onclick="toggleMenu()">Nima uchun biz</a>
+  <a href="#contact" data-lang="ru" onclick="toggleMenu()">Контакты</a>
+  <a href="#contact" data-lang="uz" onclick="toggleMenu()">Aloqa</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-shapes"><div class="blob1"></div><div class="blob2"></div></div>
+  <div class="hero-content">
+
+    <div class="badge" data-lang="ru">📍 Термез, Узбекистан</div>
+    <div class="badge" data-lang="uz">📍 Termiz, O'zbekiston</div>
+
+    <h1 data-lang="ru">Мастера<br><em>на заказ</em><br>у вас дома</h1>
+    <h1 data-lang="uz">Ustalar<br><em>buyurtma bilan</em><br>uyingizga keladi</h1>
+
+    <p data-lang="ru">Сварщики, электрики и сантехники приедут к вам в удобное время. Профессиональный сервис в городе Термез.</p>
+    <p data-lang="uz">Payvandchilar, elektriklar va santexniklar qulay vaqtda uyingizga keladi. Termiz shahrida professional xizmat.</p>
+
+    <div class="hero-btns">
+      <a href="#contact" class="btn-primary" data-lang="ru">Вызвать мастера</a>
+      <a href="#contact" class="btn-primary" data-lang="uz">Usta chaqirish</a>
+      <a href="#services" class="btn-outline" data-lang="ru">Наши услуги</a>
+      <a href="#services" class="btn-outline" data-lang="uz">Xizmatlarimiz</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">30<span>+</span></div>
+        <div class="stat-label" data-lang="ru">Выполненных заказов</div>
+        <div class="stat-label" data-lang="uz">Bajarilgan buyurtmalar</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">3<span>+</span></div>
+        <div class="stat-label" data-lang="ru">Вида специалистов</div>
+        <div class="stat-label" data-lang="uz">Mutaxassis turlari</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">24<span>/6</span></div>
+        <div class="stat-label" data-lang="ru">Доступны всегда</div>
+        <div class="stat-label" data-lang="uz">Doim mavjud</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="tag-line" data-lang="ru">Наши специалисты</div>
+  <div class="tag-line" data-lang="uz">Mutaxassislarimiz</div>
+  <div class="section-title" data-lang="ru">Что мы предлагаем</div>
+  <div class="section-title" data-lang="uz">Nima taklif qilamiz</div>
+  <div class="section-sub" data-lang="ru">Опытные мастера приедут к вам и выполнят любую работу быстро и качественно</div>
+  <div class="section-sub" data-lang="uz">Tajribali ustalar sizga kelib, har qanday ishni tez va sifatli bajaradi</div>
+
+  <div class="services-grid">
+
+    <!-- WELDER -->
+    <div class="service-card welder">
+      <div class="service-icon">🔥</div>
+      <h3 data-lang="ru">Сварщик</h3>
+      <h3 data-lang="uz">Payvandchi</h3>
+      <p data-lang="ru">Профессиональная сварка любой сложности — металлоконструкции, заборы, ворота и многое другое.</p>
+      <p data-lang="uz">Har qanday murakkablikdagi professional payvandlash — metall konstruksiyalar, to'siqlar, darvozalar va boshqalar.</p>
+      <ul class="service-list" data-lang="ru">
+        <li>Сварка металлических конструкций</li>
+        <li>Изготовление заборов и ворот</li>
+        <li>Ремонт и сварка труб</li>
+        <li>Сварка решёток и навесов</li>
+        <li>Усиление фундамента арматурой</li>
+        <li>Монтаж лестниц и перил</li>
+      </ul>
+      <ul class="service-list" data-lang="uz">
+        <li>Metall konstruksiyalarni payvandlash</li>
+        <li>To'siq va darvozalar yasash</li>
+        <li>Quvurlarni ta'mirlash va payvandlash</li>
+        <li>Panjara va soyabonlar yasash</li>
+        <li>Armattura bilan poydevor mustahkamlash</li>
+        <li>Zina va poylaklar montaj qilish</li>
+      </ul>
+    </div>
+
+    <!-- ELECTRICIAN -->
+    <div class="service-card electro">
+      <div class="service-icon">⚡</div>
+      <h3 data-lang="ru">Электрик</h3>
+      <h3 data-lang="uz">Elektrik</h3>
+      <p data-lang="ru">Полный спектр электромонтажных работ в квартирах, домах и офисах с гарантией безопасности.</p>
+      <p data-lang="uz">Xonadonlar, uylar va ofislarda to'liq elektr montaj ishlari, xavfsizlik kafolati bilan.</p>
+      <ul class="service-list" data-lang="ru">
+        <li>Монтаж и замена проводки</li>
+        <li>Установка розеток и выключателей</li>
+        <li>Подключение электроприборов</li>
+        <li>Установка щитков и автоматов</li>
+        <li>Монтаж освещения и люстр</li>
+        <li>Диагностика и ремонт электросети</li>
+      </ul>
+      <ul class="service-list" data-lang="uz">
+        <li>Simlar montaji va almashtirish</li>
+        <li>Rozetka va kalitlar o'rnatish</li>
+        <li>Elektr asboblarini ulash</li>
+        <li>Elektr qutilari va avtomat o'rnatish</li>
+        <li>Chiroq va lyustra montaji</li>
+        <li>Elektr tarmog'ini diagnostika va ta'mirlash</li>
+      </ul>
+    </div>
+
+    <!-- PLUMBER -->
+    <div class="service-card plumber">
+      <div class="service-icon">🔧</div>
+      <h3 data-lang="ru">Сантехник</h3>
+      <h3 data-lang="uz">Santexnik</h3>
+      <p data-lang="ru">Установка и ремонт сантехнического оборудования. Устраним любую неисправность быстро и надёжно.</p>
+      <p data-lang="uz">Sanitariya uskunalarini o'rnatish va ta'mirlash. Har qanday nosozlikni tez va ishonchli bartaraf etamiz.</p>
+      <ul class="service-list" data-lang="ru">
+        <li>Монтаж водопровода и канализации</li>
+        <li>Установка унитазов и раковин</li>
+        <li>Монтаж ванн и душевых кабин</li>
+        <li>Замена труб и кранов</li>
+        <li>Устранение засоров и протечек</li>
+        <li>Установка водонагревателей</li>
+      </ul>
+      <ul class="service-list" data-lang="uz">
+        <li>Suv ta'minoti va kanalizatsiya montaji</li>
+        <li>Unitaz va lavabolar o'rnatish</li>
+        <li>Vanna va dush kabinelari montaji</li>
+        <li>Quvur va kranlarni almashtirish</li>
+        <li>Qatqaloq va sizimalarni bartaraf etish</li>
+        <li>Suv isitgichlarini o'rnatish</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="tag-line" data-lang="ru">Просто и быстро</div>
+  <div class="tag-line" data-lang="uz">Oddiy va tez</div>
+  <div class="section-title" data-lang="ru">Как мы работаем</div>
+  <div class="section-title" data-lang="uz">Biz qanday ishlaymiz</div>
+  <div class="section-sub" data-lang="ru">4 простых шага — и мастер уже у вас</div>
+  <div class="section-sub" data-lang="uz">4 ta oddiy qadam — usta siz bilan</div>
+
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <h4 data-lang="ru">Позвоните нам</h4>
+      <h4 data-lang="uz">Bizga qo'ng'iroq qiling</h4>
+      <p data-lang="ru">Опишите вашу проблему по телефону или в мессенджере — мы всегда на связи</p>
+      <p data-lang="uz">Muammoingizni telefon yoki messenjer orqali tushuntiring — biz doim aloqdamiz</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <h4 data-lang="ru">Согласуем время</h4>
+      <h4 data-lang="uz">Vaqtni kelishib olamiz</h4>
+      <p data-lang="ru">Выберите удобное для вас время — мастер приедет точно в срок</p>
+      <p data-lang="uz">O'zingizga qulay vaqtni tanlang — usta belgilangan vaqtda keladi</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <h4 data-lang="ru">Мастер приезжает</h4>
+      <h4 data-lang="uz">Usta keladi</h4>
+      <p data-lang="ru">Специалист приедет с инструментами, осмотрит и оценит объём работ</p>
+      <p data-lang="uz">Mutaxassis asbob-uskunalar bilan keladi, ko'rib chiqadi va ish hajmini baholaydi</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <h4 data-lang="ru">Работа выполнена</h4>
+      <h4 data-lang="uz">Ish bajarildi</h4>
+      <p data-lang="ru">Качественный результат и гарантия на все виды работ. Оплата после выполнения</p>
+      <p data-lang="uz">Sifatli natija va barcha turdagi ishlarga kafolat. Ish tugagandan so'ng to'lov</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="tag-line" data-lang="ru">Наши преимущества</div>
+  <div class="tag-line" data-lang="uz">Afzalliklarimiz</div>
+  <div class="section-title" data-lang="ru">Почему выбирают Ustexa</div>
+  <div class="section-title" data-lang="uz">Nima uchun Ustexa tanlanadi</div>
+  <div class="section-sub" data-lang="ru">Мы дорожим вашим доверием и делаем всё на высшем уровне</div>
+  <div class="section-sub" data-lang="uz">Biz sizning ishonchingizni qadrlaymiz va hamma narsani yuqori darajada bajaramiz</div>
+
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-icon">🏆</div>
+      <h4 data-lang="ru">Опытные мастера</h4>
+      <h4 data-lang="uz">Tajribali ustalar</h4>
+      <p data-lang="ru">Все специалисты проверены и имеют большой опыт работы</p>
+      <p data-lang="uz">Barcha mutaxassislar tekshirilgan va katta ish tajribasiga ega</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">⚡</div>
+      <h4 data-lang="ru">Быстрый выезд</h4>
+      <h4 data-lang="uz">Tez chiqish</h4>
+      <p data-lang="ru">Мастер приедет в течение 1–2 часов после вашего звонка</p>
+      <p data-lang="uz">Qo'ng'iroqdan keyin 1–2 soat ichida usta keladi</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">💰</div>
+      <h4 data-lang="ru">Честные цены</h4>
+      <h4 data-lang="uz">Halol narxlar</h4>
+      <p data-lang="ru">Прозрачное ценообразование без скрытых доплат и сюрпризов</p>
+      <p data-lang="uz">Yashirin to'lovlar va kutilmagan xarajatlarsiz shaffof narx belgilash</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🛡️</div>
+      <h4 data-lang="ru">Гарантия качества</h4>
+      <h4 data-lang="uz">Sifat kafolati</h4>
+      <p data-lang="ru">Гарантия на все виды работ. Если что-то не так — исправим бесплатно</p>
+      <p data-lang="uz">Barcha turdagi ishlarga kafolat. Agar nimadir noto'g'ri bo'lsa — bepul tuzatamiz</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🔨</div>
+      <h4 data-lang="ru">Свои инструменты</h4>
+      <h4 data-lang="uz">O'z asboblari</h4>
+      <p data-lang="ru">Мастера приезжают с полным набором профессионального инструмента</p>
+      <p data-lang="uz">Ustalar to'liq professional asbob-uskunalar to'plami bilan keladi</p>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">📍</div>
+      <h4 data-lang="ru">Только Термез</h4>
+      <h4 data-lang="uz">Faqat Termiz</h4>
+      <p data-lang="ru">Мы работаем в Термезе и знаем каждый район города</p>
+      <p data-lang="uz">Biz Termizda ishlаymiz va shaharning har bir tumanini bilamiz</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="tag-line" data-lang="ru">Связаться с нами</div>
+  <div class="tag-line" data-lang="uz">Biz bilan bog'lanish</div>
+  <div class="section-title" data-lang="ru">Вызовите мастера прямо сейчас</div>
+  <div class="section-title" data-lang="uz">Hoziroq usta chaqiring</div>
+  <div class="section-sub" data-lang="ru">Работаем по всему Термезу, 6 дней в неделю В воскресенье выходной</div>
+  <div class="section-sub" data-lang="uz">Termiz bo'ylab, haftaning 6 kuni ishlaymiz Yakshanba kuni dam</div>
+
+  <div class="contact-box">
+    <a href="tel:+998505742751" class="phone-big">+998 50 574 27 51</a>
+    <p data-lang="ru">Звоните — мы ответим и быстро пришлём мастера к вам домой</p>
+    <p data-lang="uz">Qo'ng'iroq qiling — biz javob beramiz va tezda uyingizga usta yuboramiz</p>
+    <a href="tel:++998505742751" class="btn-primary" style="margin-top:4px">
+      <span data-lang="ru">📞 Позвонить</span>
+      <span data-lang="uz">📞 Qo'ng'iroq</span>
+    </a>
+    <div class="social-row">
+      <a href="https://t.me/ustexa_termez" target="_blank" class="soc-btn">💬 Telegram</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p data-lang="ru">© 2026 <strong>Ustexa</strong> — Мастера на заказ в Термезе, Узбекистан. Все права защищены.</p>
+  <p data-lang="uz">© 2026 <strong>Ustexa</strong> — Termizda buyurtma ustalar, O'zbekiston. Barcha huquqlar himoyalangan.</p>
+</footer>
+
+<script>
+  function setLang(lang) {
+    document.body.className = 'lang-' + lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      if (b.textContent.trim().toLowerCase() === lang) b.classList.add('active');
+    });
+  }
+
+  function toggleMenu() {
+    const m = document.getElementById('mobileMenu');
+    m.classList.toggle('open');
+  }
+
+  // close mobile menu on outside click
+  document.addEventListener('click', function(e) {
+    const m = document.getElementById('mobileMenu');
+    const burger = document.getElementById('burgerBtn');
+    if (m.classList.contains('open') && !m.contains(e.target) && !burger.contains(e.target)) {
+      m.classList.remove('open');
+    }
+  });
+
+  // smooth scroll fix for nav links in mobile
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.remove('open');
+    });
+  });
+</script>
+</body>
+</html>
